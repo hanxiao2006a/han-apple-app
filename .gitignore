@@ -1,0 +1,18 @@
+# Xcode
+*.xcodeproj/
+build/
+DerivedData/
+*.xcarchive
+*.ipa
+*.dSYM.zip
+xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
+
+# 签名文件（切勿提交）
+*.p12
+*.mobileprovision
+*.p8
+AuthKey_*.p8
