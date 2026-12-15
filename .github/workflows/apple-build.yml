@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build-ios:
     name: 构建 iOS 应用
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -67,7 +67,7 @@ jobs:
 
   build-macos:
     name: 构建 macOS 应用
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -107,7 +107,7 @@ jobs:
     name: 签名并上传 TestFlight
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_testflight }}
     needs: [build-ios]
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
