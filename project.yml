@@ -24,9 +24,11 @@ targets:
       - path: Sources/HanAppleApp
         excludes:
           - "Resources/**"
-    resources:
-      - path: Sources/HanAppleApp/Resources/Assets.xcassets
-      - path: Sources/HanAppleApp/Resources/Web/index-html.gz
+      - path: Resources/Assets.xcassets
+        buildPhase: resources
+      - path: Resources/Web
+        buildPhase: resources
+        type: folder
     info:
       path: Sources/HanAppleApp/Info-iOS.plist
       properties:
@@ -58,9 +60,11 @@ targets:
       - path: Sources/HanAppleApp
         excludes:
           - "Resources/**"
-    resources:
-      - path: Sources/HanAppleApp/Resources/Assets.xcassets
-      - path: Sources/HanAppleApp/Resources/Web/index-html.gz
+      - path: Resources/Assets.xcassets
+        buildPhase: resources
+      - path: Resources/Web
+        buildPhase: resources
+        type: folder
     info:
       path: Sources/HanAppleApp/Info-macOS.plist
       properties:
