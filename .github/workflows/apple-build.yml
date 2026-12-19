@@ -12,14 +12,18 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
 concurrency:
   group: apple-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build-ios:
-    name: 构建 iOS 应用
+    name: 构建 iOS 应用（未签名 IPA）
     runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -35,39 +39,43 @@ jobs:
       - name: 生成 Xcode 工程
         run: xcodegen generate
 
-      - name: 编译 iOS（模拟器，免签名验证）
+      - name: 编译 iOS 真机版（未签名）
         run: |
           xcodebuild \
-            -project HanAppleApp.xcodeproj \
-            -scheme HanAppleApp-iOS \
-            -destination 'generic/platform=iOS Simulator' \
-            -configuration Release \
-            CODE_SIGNING_ALLOWED=NO \
-            build
-
-      - name: 打包 iOS 真机版（未签名 .app）
-        run: |
-          xcodebuild \
-            -project HanAppleApp.xcodeproj \
-            -scheme HanAppleApp-iOS \
+            -project XiaohanCidian.xcodeproj \
+            -scheme XiaohanCidian-iOS \
             -destination 'generic/platform=iOS' \
             -configuration Release \
             -derivedDataPath build/ios \
             CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
             build
-          cd build/ios/Build/Products/Release-iphoneos
-          zip -r "$GITHUB_WORKSPACE/HanAppleApp-iOS-unsigned.zip" HanAppleApp-iOS.app
+
+      - name: 打包未签名 IPA
+        run: |
+          APP_PATH=$(find build/ios/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          test -n "$APP_PATH"
+          echo "App: $APP_PATH"
+          rm -rf Payload XiaohanCidian.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/XiaohanCidian.app
+          rm -rf Payload/XiaohanCidian.app/_CodeSignature Payload/XiaohanCidian.app/embedded.mobileprovision
+          zip -r XiaohanCidian.ipa Payload
+          ls -lh XiaohanCidian.ipa
+          shasum -a 256 XiaohanCidian.ipa
 
       - name: 上传 iOS 构建产物
         uses: actions/upload-artifact@v4
         with:
-          name: HanAppleApp-iOS
-          path: HanAppleApp-iOS-unsigned.zip
+          name: XiaohanCidian-iOS
+          path: XiaohanCidian.ipa
           retention-days: 30
+          if-no-files-found: error
 
   build-macos:
     name: 构建 macOS 应用
     runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -83,31 +91,44 @@ jobs:
       - name: 生成 Xcode 工程
         run: xcodegen generate
 
-      - name: 编译 macOS（免签名）
+      - name: 编译 macOS（未签名）
         run: |
           xcodebuild \
-            -project HanAppleApp.xcodeproj \
-            -scheme HanAppleApp-macOS \
+            -project XiaohanCidian.xcodeproj \
+            -scheme XiaohanCidian-macOS \
             -destination 'platform=macOS' \
             -configuration Release \
             -derivedDataPath build/macos \
             CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
             build
-          cd build/macos/Build/Products/Release
-          zip -r "$GITHUB_WORKSPACE/HanAppleApp-macOS-unsigned.zip" HanAppleApp-macOS.app
+
+      - name: 打包 macOS 应用
+        run: |
+          APP_PATH=$(find build/macos/Build/Products/Release -maxdepth 1 -name '*.app' | head -n 1)
+          test -n "$APP_PATH"
+          echo "App: $APP_PATH"
+          rm -rf dist XiaohanCidian-macOS.zip
+          mkdir dist
+          cp -R "$APP_PATH" "dist/晓寒词典.app"
+          ditto -c -k --sequesterRsrc --keepParent "dist/晓寒词典.app" XiaohanCidian-macOS.zip
+          ls -lh XiaohanCidian-macOS.zip
+          shasum -a 256 XiaohanCidian-macOS.zip
 
       - name: 上传 macOS 构建产物
         uses: actions/upload-artifact@v4
         with:
-          name: HanAppleApp-macOS
-          path: HanAppleApp-macOS-unsigned.zip
+          name: XiaohanCidian-macOS
+          path: XiaohanCidian-macOS.zip
           retention-days: 30
+          if-no-files-found: error
 
   testflight:
     name: 签名并上传 TestFlight
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_testflight }}
     needs: [build-ios]
     runs-on: macos-15
+    timeout-minutes: 45
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -135,21 +156,21 @@ jobs:
         run: |
           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
           echo "$PROFILE_BASE64" | base64 --decode \
-            > ~/Library/MobileDevice/Provisioning\ Profiles/HanAppleApp.mobileprovision
+            > ~/Library/MobileDevice/Provisioning\ Profiles/XiaohanCidian.mobileprovision
 
       - name: 归档签名版
         env:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           xcodebuild \
-            -project HanAppleApp.xcodeproj \
-            -scheme HanAppleApp-iOS \
+            -project XiaohanCidian.xcodeproj \
+            -scheme XiaohanCidian-iOS \
             -destination 'generic/platform=iOS' \
             -configuration Release \
-            -archivePath build/HanAppleApp.xcarchive \
+            -archivePath build/XiaohanCidian.xcarchive \
             DEVELOPMENT_TEAM="$TEAM_ID" \
             CODE_SIGN_STYLE=Manual \
-            PROVISIONING_PROFILE_SPECIFIER="HanAppleApp" \
+            PROVISIONING_PROFILE_SPECIFIER="XiaohanCidian" \
             archive
 
       - name: 导出 IPA
@@ -166,14 +187,14 @@ jobs:
             <key>signingStyle</key><string>manual</string>
             <key>provisioningProfiles</key>
             <dict>
-              <key>com.han.appleapp</key><string>HanAppleApp</string>
+              <key>com.han.xiaohancidian</key><string>XiaohanCidian</string>
             </dict>
           </dict>
           </plist>
           EOF
           xcodebuild \
             -exportArchive \
-            -archivePath build/HanAppleApp.xcarchive \
+            -archivePath build/XiaohanCidian.xcarchive \
             -exportOptionsPlist ExportOptions.plist \
             -exportPath build/export
 
