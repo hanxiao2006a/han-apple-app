@@ -1,29 +1,37 @@
-name: HanAppleApp
+name: XiaohanCidian
 options:
   bundleIdPrefix: com.han
   deploymentTarget:
     iOS: "17.0"
     macOS: "14.0"
-  xcodeVersion: "15.0"
+  xcodeVersion: "16.0"
   generateEmptyDirectories: true
 
 settings:
   base:
     SWIFT_VERSION: "5.9"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    CURRENT_PROJECT_VERSION: "51"
     CODE_SIGN_STYLE: Automatic
+    SWIFT_OBJC_BRIDGING_HEADER: Sources/HanAppleApp/ZlibBridge.h
+    OTHER_LDFLAGS: "-lz"
 
 targets:
-  HanAppleApp-iOS:
+  XiaohanCidian-iOS:
     type: application
     platform: iOS
     sources:
-      - Sources/HanAppleApp
+      - path: Sources/HanAppleApp
+        excludes:
+          - "Resources/**"
+    resources:
+      - path: Sources/HanAppleApp/Resources/Assets.xcassets
+      - path: Sources/HanAppleApp/Resources/Web/index-html.gz
     info:
       path: Sources/HanAppleApp/Info-iOS.plist
       properties:
-        CFBundleDisplayName: 我的应用
+        CFBundleDisplayName: 晓寒词典
+        CFBundleName: 晓寒词典
         UILaunchStoryboardName: ""
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -31,34 +39,53 @@ targets:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsInWebContent: true
+        NSCameraUsageDescription: 用于拍摄或扫描需要查询、识别的内容
+        NSPhotoLibraryUsageDescription: 用于选择图片进行查询、识别或导入
+        NSMicrophoneUsageDescription: 用于录音跟读与语音练习
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.han.appleapp
+        PRODUCT_NAME: XiaohanCidian
+        PRODUCT_BUNDLE_IDENTIFIER: com.han.xiaohancidian
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 
-  HanAppleApp-macOS:
+  XiaohanCidian-macOS:
     type: application
     platform: macOS
     sources:
-      - Sources/HanAppleApp
+      - path: Sources/HanAppleApp
+        excludes:
+          - "Resources/**"
+    resources:
+      - path: Sources/HanAppleApp/Resources/Assets.xcassets
+      - path: Sources/HanAppleApp/Resources/Web/index-html.gz
     info:
       path: Sources/HanAppleApp/Info-macOS.plist
       properties:
-        CFBundleDisplayName: 我的应用
+        CFBundleDisplayName: 晓寒词典
+        CFBundleName: 晓寒词典
         LSMinimumSystemVersion: "14.0"
+        NSHighResolutionCapable: true
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsInWebContent: true
+        NSCameraUsageDescription: 用于拍摄或扫描需要查询、识别的内容
+        NSPhotoLibraryUsageDescription: 用于选择图片进行查询、识别或导入
+        NSMicrophoneUsageDescription: 用于录音跟读与语音练习
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.han.appleapp
+        PRODUCT_NAME: XiaohanCidian
+        PRODUCT_BUNDLE_IDENTIFIER: com.han.xiaohancidian
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_HARDENED_RUNTIME: YES
 
 schemes:
-  HanAppleApp-iOS:
+  XiaohanCidian-iOS:
     build:
       targets:
-        HanAppleApp-iOS: all
-  HanAppleApp-macOS:
+        XiaohanCidian-iOS: all
+  XiaohanCidian-macOS:
     build:
       targets:
-        HanAppleApp-macOS: all
+        XiaohanCidian-macOS: all
