@@ -9,9 +9,9 @@ import Foundation
 /// and then loaded through a file URL. WKWebView's persistent website data
 /// store keeps localStorage/IndexedDB progress across launches.
 enum EmbeddedWebContent {
-    static let contentVersion = "v51-2026-12-18"
-    static let expectedByteCount = 44_368_629
-    static let expectedSHA256 = "fafa70b6596f70642fa3fa90a914cd43b24c0a38efea3a0c1fdfa74885e37784"
+    static let contentVersion = "v53-2026-12-19"
+    static let expectedByteCount = 28_959_716
+    static let expectedSHA256 = "991cf361ce9ae9a3044047df3dbc165ac2753a7801020ffd3f8796983a5ca959"
 
     private static let zOK: Int32 = 0
     private static let zStreamEnd: Int32 = 1
