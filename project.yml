@@ -34,6 +34,8 @@ targets:
       properties:
         CFBundleDisplayName: 晓寒词典
         CFBundleName: 晓寒词典
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchStoryboardName: ""
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -70,6 +72,8 @@ targets:
       properties:
         CFBundleDisplayName: 晓寒词典
         CFBundleName: 晓寒词典
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSMinimumSystemVersion: "14.0"
         NSHighResolutionCapable: true
         NSAppTransportSecurity:
